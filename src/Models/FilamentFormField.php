@@ -2,6 +2,7 @@
 
 namespace Tapp\FilamentFormBuilder\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,7 @@ use Tapp\FilamentFormBuilder\Models\Traits\BelongsToTenant;
  * @property FilamentFieldTypeEnum $type
  * @property array|null $options
  * @property array|null $rules
+ * @property bool $is_hidden
  * @property int $order
  * @property-read FilamentForm $filamentForm
  */
@@ -37,7 +39,16 @@ class FilamentFormField extends Model implements Sortable
         'options' => 'array',
         'rules' => 'array',
         'schema' => 'array',
+        'is_hidden' => 'boolean',
     ];
+
+    /**
+     * @param  Builder<FilamentFormField>  $query
+     */
+    public function scopeVisible(Builder $query): void
+    {
+        $query->where('is_hidden', false);
+    }
 
     public function filamentForm(): BelongsTo
     {

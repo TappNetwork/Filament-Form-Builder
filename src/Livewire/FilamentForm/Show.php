@@ -63,7 +63,7 @@ class Show extends Component implements HasActions, HasForms
         $schema = [];
 
         /** @var FilamentFormField $fieldData */
-        foreach ($this->filamentForm->filamentFormFields as $fieldData) {
+        foreach ($this->filamentForm->filamentFormFields->where('is_hidden', false) as $fieldData) {
             $filamentField = $fieldData->type->className()::make($fieldData->id);
 
             $filamentField = $this->parseField($filamentField, $fieldData->toArray());
