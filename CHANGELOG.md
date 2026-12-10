@@ -2,6 +2,21 @@
 
 All notable changes to `Filament-Form-Builder` will be documented in this file.
 
+## v4.5.0 - 2026-12-10
+
+### What's Changed
+
+* Hide form fields from participants without deleting them, in https://github.com/TappNetwork/Filament-Form-Builder/pull/92
+
+#### Added
+
+- Fields can be hidden from participants. The Fields table has a **Hidden** column, **Hide from participants** and **Show to participants** row actions, and matching bulk actions. They work on locked forms.
+- Hidden fields are left out of the participant form and are never required. Answers already saved stay in entry views and exports.
+
+#### Upgrade note
+
+- Adds the `add_is_hidden_to_filament_form_fields` migration. Publish it with `php artisan vendor:publish --tag="filament-form-builder-migrations"` and run `php artisan migrate`.
+
 ## v4.4.0 - 2026-11-04
 
 ### What's Changed
@@ -31,7 +46,7 @@ All notable changes to `Filament-Form-Builder` will be documented in this file.
 
 ### What's Changed
 
-* Bump postcss-selector-parser from 6.1.1 to 6.1.4 by @dependabot[bot] in https://github.com/TappNetwork/Filament-Form-Builder/pull/85
+* Bump postcss-selector-parser from 6.1.1 to 6.1.4 by @dependabot\[bot\] in https://github.com/TappNetwork/Filament-Form-Builder/pull/85
 * Fix adding a field with multiple options by @andreia in https://github.com/TappNetwork/Filament-Form-Builder/pull/88
 
 **Full Changelog**: https://github.com/TappNetwork/Filament-Form-Builder/compare/v4.3.6...v4.3.7
@@ -41,8 +56,8 @@ All notable changes to `Filament-Form-Builder` will be documented in this file.
 ### What's Changed
 
 * Support Pest 5 by @swilla in https://github.com/TappNetwork/Filament-Form-Builder/pull/81
-* Bump postcss from 8.5.10 to 8.5.25 by @dependabot[bot] in https://github.com/TappNetwork/Filament-Form-Builder/pull/82
-* Bump brace-expansion and sucrase by @dependabot[bot] in https://github.com/TappNetwork/Filament-Form-Builder/pull/83
+* Bump postcss from 8.5.10 to 8.5.25 by @dependabot\[bot\] in https://github.com/TappNetwork/Filament-Form-Builder/pull/82
+* Bump brace-expansion and sucrase by @dependabot\[bot\] in https://github.com/TappNetwork/Filament-Form-Builder/pull/83
 * Add  config to use key value on options, layout tweaks by @andreia in https://github.com/TappNetwork/Filament-Form-Builder/pull/84
 
 **Full Changelog**: https://github.com/TappNetwork/Filament-Form-Builder/compare/v4.3.5...v4.3.6
@@ -52,7 +67,7 @@ All notable changes to `Filament-Form-Builder` will be documented in this file.
 ### What's Changed
 
 * Update npm lockfile for glob advisory by @swilla in https://github.com/TappNetwork/Filament-Form-Builder/pull/78
-* Bump actions/checkout from 6 to 7 by @dependabot[bot] in https://github.com/TappNetwork/Filament-Form-Builder/pull/79
+* Bump actions/checkout from 6 to 7 by @dependabot\[bot\] in https://github.com/TappNetwork/Filament-Form-Builder/pull/79
 * Allow multiple form submissions by @andreia in https://github.com/TappNetwork/Filament-Form-Builder/pull/80
 
 **Full Changelog**: https://github.com/TappNetwork/Filament-Form-Builder/compare/v4.3.4...v4.3.5
@@ -78,8 +93,8 @@ All notable changes to `Filament-Form-Builder` will be documented in this file.
 
 ### What's Changed
 
-* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot[bot] in https://github.com/TappNetwork/Filament-Form-Builder/pull/72
-* Bump postcss from 8.4.41 to 8.5.10 by @dependabot[bot] in https://github.com/TappNetwork/Filament-Form-Builder/pull/73
+* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot\[bot\] in https://github.com/TappNetwork/Filament-Form-Builder/pull/72
+* Bump postcss from 8.4.41 to 8.5.10 by @dependabot\[bot\] in https://github.com/TappNetwork/Filament-Form-Builder/pull/73
 * Drop PHP 8.2, add PHP 8.5 to CI matrix by @swilla in https://github.com/TappNetwork/Filament-Form-Builder/pull/74
 
 **Full Changelog**: https://github.com/TappNetwork/Filament-Form-Builder/compare/v4.3.1...v4.3.2
@@ -133,7 +148,7 @@ All notable changes to `Filament-Form-Builder` will be documented in this file.
 
 ### What's Changed
 
-* Bump minimatch from 9.0.5 to 9.0.9 by @dependabot[bot] in https://github.com/TappNetwork/Filament-Form-Builder/pull/61
+* Bump minimatch from 9.0.5 to 9.0.9 by @dependabot\[bot\] in https://github.com/TappNetwork/Filament-Form-Builder/pull/61
 * Add private entries support for form entry visibility by @scottgrayson in https://github.com/TappNetwork/Filament-Form-Builder/pull/59
 
 **Full Changelog**: https://github.com/TappNetwork/Filament-Form-Builder/compare/v4.1.4...v4.1.5
@@ -170,10 +185,10 @@ removes file upload from the rich text editor as this is not supported functiona
 
 ### What's Changed
 
-* Bump aglipanci/laravel-pint-action from 2.5 to 2.6 by @dependabot[bot] in https://github.com/TappNetwork/Filament-Form-Builder/pull/49
-* Bump actions/checkout from 4 to 6 by @dependabot[bot] in https://github.com/TappNetwork/Filament-Form-Builder/pull/48
-* Bump stefanzweifel/git-auto-commit-action from 5 to 7 by @dependabot[bot] in https://github.com/TappNetwork/Filament-Form-Builder/pull/51
-* Bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot[bot] in https://github.com/TappNetwork/Filament-Form-Builder/pull/50
+* Bump aglipanci/laravel-pint-action from 2.5 to 2.6 by @dependabot\[bot\] in https://github.com/TappNetwork/Filament-Form-Builder/pull/49
+* Bump actions/checkout from 4 to 6 by @dependabot\[bot\] in https://github.com/TappNetwork/Filament-Form-Builder/pull/48
+* Bump stefanzweifel/git-auto-commit-action from 5 to 7 by @dependabot\[bot\] in https://github.com/TappNetwork/Filament-Form-Builder/pull/51
+* Bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot\[bot\] in https://github.com/TappNetwork/Filament-Form-Builder/pull/50
 * Add guest panel support for form pages by @scottgrayson in https://github.com/TappNetwork/Filament-Form-Builder/pull/53
 
 **Full Changelog**: https://github.com/TappNetwork/Filament-Form-Builder/compare/v4.0.9...v4.1.0
