@@ -172,6 +172,7 @@ class FilamentFormResource extends Resource
                                     'label' => $field->label,
                                     'type' => $field->type,
                                     'required' => $field->required,
+                                    'is_hidden' => $field->is_hidden,
                                     'order' => $field->order,
                                     'hint' => $field->hint,
                                     'options' => $field->options,
