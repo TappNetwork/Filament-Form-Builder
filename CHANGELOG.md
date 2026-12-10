@@ -2,6 +2,21 @@
 
 All notable changes to `Filament-Form-Builder` will be documented in this file.
 
+## v4.6.0 - 2026-12-10
+
+### What's Changed
+
+* Reject a field label that another visible field on the form already has, in https://github.com/TappNetwork/Filament-Form-Builder/pull/93
+
+#### Added
+
+- Creating or editing a field fails validation when another visible field on the same form has the same label. Labels match after trimming and collapsing whitespace, ignoring case, HTML and markdown. Hidden fields never count.
+- **Show to participants**, as a row or bulk action, is blocked with a notification when it would put the same label on the form twice.
+
+#### Fixed
+
+- Copying a form keeps hidden fields hidden. Before, the copy showed them again.
+
 ## v4.5.0 - 2026-12-10
 
 ### What's Changed
