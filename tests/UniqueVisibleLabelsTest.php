@@ -73,6 +73,17 @@ it('treats whitespace, case, html and markdown differences as the same label', f
     'markdown link' => 'My knowledge of [wellness](https://example.com) is:',
 ]);
 
+it('reads the document the rich label editor submits', function (): void {
+    $doc = ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
+        ['type' => 'text', 'marks' => [['type' => 'bold']], 'text' => 'My knowledge'],
+        ['type' => 'text', 'text' => ' of wellness is:'],
+    ]]]];
+
+    $errors = Validator::make(['label' => $doc], ['label' => [FieldLabelUniqueness::rule($this->form->getKey())]])->errors()->get('label');
+
+    expect($errors)->toHaveCount(1);
+});
+
 it('allows a label that differs in words', function (): void {
     expect(labelErrors($this->form, 'My knowledge of health is:'))->toBe([]);
 });

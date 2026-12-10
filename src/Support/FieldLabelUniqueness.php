@@ -16,11 +16,17 @@ final class FieldLabelUniqueness
     public static function rule(int|string $formId, ?FilamentFormField $editing = null): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail) use ($formId, $editing): void {
-            if ($editing?->is_hidden || ! is_string($value)) {
+            if ($editing?->is_hidden) {
                 return;
             }
 
-            $key = FieldLabel::comparisonKey($value);
+            $label = is_array($value) ? self::documentText($value) : $value;
+
+            if (! is_string($label)) {
+                return;
+            }
+
+            $key = FieldLabel::comparisonKey($label);
 
             if ($key === '') {
                 return;
@@ -59,6 +65,24 @@ final class FieldLabelUniqueness
                 });
             })
             ->values();
+    }
+
+    /**
+     * The rich label editor hands validation its TipTap document, not the HTML it saves.
+     *
+     * @param  array<mixed>  $node
+     */
+    private static function documentText(array $node): string
+    {
+        if (($node['type'] ?? null) === 'text') {
+            return (string) ($node['text'] ?? '');
+        }
+
+        $text = collect($node['content'] ?? [])
+            ->map(fn (mixed $child): string => is_array($child) ? self::documentText($child) : '')
+            ->implode('');
+
+        return ($node['type'] ?? null) === 'doc' ? $text : $text."\n";
     }
 
     /**
