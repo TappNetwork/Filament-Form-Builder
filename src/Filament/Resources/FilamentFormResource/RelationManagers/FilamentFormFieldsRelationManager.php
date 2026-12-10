@@ -4,6 +4,7 @@ namespace Tapp\FilamentFormBuilder\Filament\Resources\FilamentFormResource\Relat
 
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -24,6 +25,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Tapp\FilamentFormBuilder\Enums\FilamentFieldTypeEnum;
 use Tapp\FilamentFormBuilder\Support\FieldLabel;
@@ -191,6 +193,13 @@ class FilamentFormFieldsRelationManager extends RelationManager
                         return (bool) $record->required;
                     })
                     ->boolean(),
+                IconColumn::make('is_hidden')
+                    ->label('Hidden')
+                    ->tooltip('Hidden from participants. Past answers are kept.')
+                    ->boolean()
+                    ->trueIcon('heroicon-o-eye-slash')
+                    ->falseIcon('')
+                    ->trueColor('warning'),
             ])
             ->headerActions([
                 CreateAction::make()
@@ -224,6 +233,18 @@ class FilamentFormFieldsRelationManager extends RelationManager
             ])
             ->recordActions([
                 ActionGroup::make([
+                    Action::make('hide')
+                        ->label('Hide from participants')
+                        ->icon('heroicon-o-eye-slash')
+                        ->visible(fn (Model $record): bool => ! $record->getAttribute('is_hidden'))
+                        ->requiresConfirmation()
+                        ->modalDescription('Participants will no longer see this field. Answers already submitted are kept in entries and exports.')
+                        ->action(fn (Model $record) => $record->update(['is_hidden' => true])),
+                    Action::make('show')
+                        ->label('Show to participants')
+                        ->icon('heroicon-o-eye')
+                        ->visible(fn (Model $record): bool => (bool) $record->getAttribute('is_hidden'))
+                        ->action(fn (Model $record) => $record->update(['is_hidden' => false])),
                     EditAction::make()
                         ->visible(function () use ($form) {
                             return ! $form->locked;
@@ -237,6 +258,18 @@ class FilamentFormFieldsRelationManager extends RelationManager
             ], position: RecordActionsPosition::BeforeColumns)
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('hide')
+                        ->label('Hide from participants')
+                        ->icon('heroicon-o-eye-slash')
+                        ->requiresConfirmation()
+                        ->modalDescription('Participants will no longer see these fields. Answers already submitted are kept in entries and exports.')
+                        ->action(fn (Collection $records) => $records->each->update(['is_hidden' => true]))
+                        ->deselectRecordsAfterCompletion(),
+                    BulkAction::make('show')
+                        ->label('Show to participants')
+                        ->icon('heroicon-o-eye')
+                        ->action(fn (Collection $records) => $records->each->update(['is_hidden' => false]))
+                        ->deselectRecordsAfterCompletion(),
                     DeleteBulkAction::make()
                         ->visible(function () use ($form) {
                             return ! $form->locked;

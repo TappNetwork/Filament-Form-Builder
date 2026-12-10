@@ -235,6 +235,12 @@ Add this to your tailwind.config.js content section:
     ],
 ```
 
+### Hiding fields
+
+A field that already has entries can be hidden instead of deleted. In the form's Fields table, use **Hide from participants** on a field, or select several and use the bulk action. Hidden fields no longer appear on the form and are never required. Entries store the question and answer as submitted, so answers to a hidden field stay in entry views and exports. **Show to participants** brings the field back. Hiding works even when the form's fields are locked.
+
+After upgrading, publish and run the new `add_is_hidden_to_filament_form_fields` migration.
+
 ### Disabling Redirect
 You can disable the redirect when including the Form/Show component inside of another component by passing the 'blockRedirect' prop as follows
 ```
