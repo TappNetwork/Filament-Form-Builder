@@ -33,7 +33,7 @@ final class FieldLabelUniqueness
             }
 
             $duplicate = self::visibleFields($formId)
-                ->first(fn (FilamentFormField $field): bool => $field->getKey() !== $editing?->getKey()
+                ->first(fn (FilamentFormField $field): bool => (int) $field->getKey() !== (int) $editing?->getKey()
                     && FieldLabel::comparisonKey((string) $field->label) === $key);
 
             if ($duplicate !== null) {
