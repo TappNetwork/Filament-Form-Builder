@@ -2,6 +2,7 @@
 
 namespace Tapp\FilamentFormBuilder\Filament\Resources\FilamentFormResource\RelationManagers;
 
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
@@ -16,6 +17,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
@@ -27,8 +29,11 @@ use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection as SupportCollection;
 use Tapp\FilamentFormBuilder\Enums\FilamentFieldTypeEnum;
+use Tapp\FilamentFormBuilder\Models\FilamentFormField;
 use Tapp\FilamentFormBuilder\Support\FieldLabel;
+use Tapp\FilamentFormBuilder\Support\FieldLabelUniqueness;
 use Tapp\FilamentFormBuilder\Support\OptionsEditor;
 
 class FilamentFormFieldsRelationManager extends RelationManager
@@ -87,11 +92,13 @@ class FilamentFormFieldsRelationManager extends RelationManager
                     ->label(function (Get $get) {
                         return $get('type') === FilamentFieldTypeEnum::HEADING->name ? 'Heading' : 'Label';
                     })
+                    ->rule(fn (?Model $record): Closure => $this->uniqueLabelRule($record))
                     ->visible(fn (Get $get): bool => ! self::usesRichLabel($get))
                     ->columnSpanFull(),
                 RichEditor::make('rich_label_content')
                     ->label('Label')
                     ->required()
+                    ->rule(fn (?Model $record): Closure => $this->uniqueLabelRule($record))
                     ->toolbarButtons([
                         ['bold', 'italic', 'underline', 'link'],
                         ['h2', 'h3'],
@@ -244,7 +251,13 @@ class FilamentFormFieldsRelationManager extends RelationManager
                         ->label('Show to participants')
                         ->icon('heroicon-o-eye')
                         ->visible(fn (Model $record): bool => (bool) $record->getAttribute('is_hidden'))
-                        ->action(fn (Model $record) => $record->update(['is_hidden' => false])),
+                        ->action(function (Model $record): void {
+                            if (self::notifyIfBlockedFromShowing(collect([$record]))) {
+                                return;
+                            }
+
+                            $record->update(['is_hidden' => false]);
+                        }),
                     EditAction::make()
                         ->visible(function () use ($form) {
                             return ! $form->locked;
@@ -268,7 +281,13 @@ class FilamentFormFieldsRelationManager extends RelationManager
                     BulkAction::make('show')
                         ->label('Show to participants')
                         ->icon('heroicon-o-eye')
-                        ->action(fn (Collection $records) => $records->each->update(['is_hidden' => false]))
+                        ->action(function (Collection $records): void {
+                            if (self::notifyIfBlockedFromShowing($records)) {
+                                return;
+                            }
+
+                            $records->each->update(['is_hidden' => false]);
+                        })
                         ->deselectRecordsAfterCompletion(),
                     DeleteBulkAction::make()
                         ->visible(function () use ($form) {
@@ -276,6 +295,34 @@ class FilamentFormFieldsRelationManager extends RelationManager
                         }),
                 ]),
             ]);
+    }
+
+    private function uniqueLabelRule(?Model $record): Closure
+    {
+        return FieldLabelUniqueness::rule(
+            $this->getOwnerRecord()->getKey(),
+            $record instanceof FilamentFormField ? $record : null,
+        );
+    }
+
+    /**
+     * @param  SupportCollection<int, Model>  $records
+     */
+    private static function notifyIfBlockedFromShowing(SupportCollection $records): bool
+    {
+        $blocked = FieldLabelUniqueness::blockedFromShowing($records);
+
+        if ($blocked->isEmpty()) {
+            return false;
+        }
+
+        Notification::make()
+            ->title('Nothing was shown')
+            ->body('These labels would appear twice on the form: '.$blocked->map(fn (FilamentFormField $field): string => '"'.FieldLabel::toPlainText((string) $field->label).'"')->implode(', ').'. Change a label or keep one of them hidden.')
+            ->danger()
+            ->send();
+
+        return true;
     }
 
     /**

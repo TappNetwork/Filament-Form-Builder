@@ -57,6 +57,20 @@ final class FieldLabel
     }
 
     /**
+     * Two labels with the same key read the same to a participant. Formatting, case and spacing do not count.
+     */
+    public static function comparisonKey(string $label): string
+    {
+        $text = self::toPlainText($label);
+        $text = preg_replace('/!?\[([^\]]*)\]\([^)]*\)/u', '$1', $text) ?? $text;
+        $text = preg_replace('/^[ \t]{0,3}(#{1,6}|>|[-+*]|\d+\.)[ \t]+/mu', '', $text) ?? $text;
+        $text = preg_replace('/[*`~]+|(?<!\w)_+|_+(?!\w)/u', '', $text) ?? $text;
+        $text = preg_replace('/\s+/u', ' ', $text) ?? $text;
+
+        return mb_strtolower(trim($text));
+    }
+
+    /**
      * What the rich label editor starts with: the saved HTML, or a plain label split into paragraphs.
      */
     public static function toEditorHtml(?string $label): ?string
