@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tapp\FilamentFormBuilder\Filament\Resources\FilamentFormResource\RelationManagers;
 
+use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -120,6 +121,7 @@ class FilamentFormUsersRelationManager extends RelationManager
                     ->query(fn (Builder $query): Builder => $query->whereNotNull('user_id')),
             ])
             ->headerActions([
+                $this->exportEntriesHeaderAction(),
             ])
             ->recordActions([
                 ActionGroup::make([
@@ -131,10 +133,7 @@ class FilamentFormUsersRelationManager extends RelationManager
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                     BulkAction::make('Export Selected')
-                        ->action(fn (Collection $records) => Excel::download(
-                            new FilamentFormUsersExport($records),
-                            urlencode($this->getOwnerRecord()->name).'_form_entry_export'.now()->format('Y-m-dhis').'.csv')
-                        )
+                        ->action(fn (Collection $records) => $this->downloadEntriesExport($records))
                         ->icon('heroicon-o-document-chart-bar')
                         ->deselectRecordsAfterCompletion()
                         ->visible(fn (): bool => $this->canViewEntriesForOwner()),
@@ -208,5 +207,35 @@ class FilamentFormUsersRelationManager extends RelationManager
 
         /** @var Authenticatable&Authorizable $user */
         return self::userCanViewEntriesForOwner($user, $this->getOwnerRecord());
+    }
+
+    protected function exportEntriesHeaderAction(): Action
+    {
+        return Action::make('export')
+            ->label('Export')
+            ->icon('heroicon-o-document-chart-bar')
+            ->visible(fn (): bool => $this->shouldShowExportEntriesHeaderAction())
+            ->action(function () {
+                abort_unless($this->shouldShowExportEntriesHeaderAction(), 403);
+
+                $query = $this->getFilteredTableQuery();
+                $records = $query?->get() ?? new Collection;
+
+                return $this->downloadEntriesExport($records);
+            });
+    }
+
+    protected function shouldShowExportEntriesHeaderAction(): bool
+    {
+        return (bool) config('filament-form-builder.export-entries-header-action', false)
+            && $this->canViewEntriesForOwner();
+    }
+
+    protected function downloadEntriesExport(Collection $records): mixed
+    {
+        return Excel::download(
+            new FilamentFormUsersExport($records),
+            urlencode($this->getOwnerRecord()->name).'_form_entry_export'.now()->format('Y-m-dhis').'.csv'
+        );
     }
 }

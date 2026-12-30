@@ -19,9 +19,13 @@ class FilamentFormUsersExport implements FromCollection, WithHeadings, WithMappi
     {
         $this->entries = $entries->load('user');
 
-        $this->form = FilamentForm::where('id', $entries->first()->filament_form_id)
-            ->with('filamentFormFields')
-            ->firstOrFail();
+        $formId = $entries->first()?->filament_form_id;
+
+        $this->form = $formId
+            ? FilamentForm::where('id', $formId)
+                ->with('filamentFormFields')
+                ->firstOrFail()
+            : new FilamentForm;
     }
 
     public function collection(): Collection
