@@ -13,18 +13,6 @@ parameters:
 			path: database/seeders/FilamentFormSeeder.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$entry\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Exports/FilamentFormUsersExport.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$filament_form_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Exports/FilamentFormUsersExport.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$locked\.$#'
 			identifier: property.notFound
 			count: 6
@@ -35,12 +23,6 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: src/Filament/Resources/FilamentFormResource/RelationManagers/FilamentFormFieldsRelationManager.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Filament/Resources/FilamentFormResource/RelationManagers/FilamentFormUsersRelationManager.php
 
 		-
 			message: '#^Call to an undefined method Filament\\Forms\\Components\\Field\:\:disableToolbarButtons\(\)\.$#'
@@ -59,9 +41,3 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: src/Livewire/FilamentForm/Show.php
-
-		-
-			message: '#^Parameter \$markdown of class Illuminate\\Mail\\Mailables\\Content constructor expects view\-string\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Mail/FormSubmissionNotification.php

@@ -182,4 +182,19 @@ return [
     |
     */
     'options_editor' => 'tags',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Entries Export Header Action
+    |--------------------------------------------------------------------------
+    |
+    | When true, the form Entries tab shows a visible Export header action.
+    | It downloads a CSV of the current filtered set (every entry when no
+    | filter is applied) using the same format and permissions as the
+    | Export Selected bulk action.
+    |
+    | Default is false so existing apps keep the bulk-only export UI.
+    |
+    */
+    'export-entries-header-action' => false,
 ];

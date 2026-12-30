@@ -161,8 +161,19 @@ Key configuration options include:
 - **Custom Middleware**: Override the default `SetFormPanel` middleware for panel context switching
 - **Route URIs**: Customize the form and entry route paths (`filament-form-uri`, `filament-form-user-uri`)
 - **Options Editor**: Choose TagsInput (`tags`, default) or KeyValue (`key_value`) for Select / Radio / Checkbox List options. Supports a global string, a per-type map, or a Closure (`options_editor`)
+- **Entries Export Header Action**: Show a visible **Export** button on the form Entries tab (`export-entries-header-action`). Defaults to `false` so existing apps keep the bulk-only **Export Selected** action.
 
 See `config/filament-form-builder.php` for all available configuration options.
+
+#### Entries export header action
+
+By default, entries can be exported by selecting rows and using **Export Selected**. To also show a visible **Export** header action on the Entries tab:
+
+```php
+'export-entries-header-action' => true,
+```
+
+The header action downloads a CSV in the same format as **Export Selected**, with one column per question. It exports the current filtered set, or every entry when no filter is applied. Visibility uses the same `viewEntries` permission as the bulk export.
 
 #### Options editor examples
 
@@ -209,6 +220,7 @@ You can restrict who can view or export form entries on a per-form basis. When *
 
    - Deciding whether to show the **Entries** relation manager for a form (edit page).
    - Deciding whether to show the **Export Selected** bulk action.
+   - Deciding whether to show the optional **Export** header action.
 
    If your policy does not define `viewEntries`, the package does not restrict the Entries tab or export (all users who can view the form see them).
 
