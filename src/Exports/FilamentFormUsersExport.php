@@ -131,7 +131,7 @@ class FilamentFormUsersExport implements FromQuery, WithCustomChunkSize, WithHea
 
     protected function escapeCsvCell(mixed $value): mixed
     {
-        if ($value instanceof DateTimeInterface || $value === null) {
+        if ($value instanceof DateTimeInterface || $value === null || is_bool($value) || is_int($value) || is_float($value)) {
             return $value;
         }
 
@@ -139,14 +139,38 @@ class FilamentFormUsersExport implements FromQuery, WithCustomChunkSize, WithHea
             $value = (string) $value;
         }
 
-        if ($value === '') {
+        if ($value === '' || $this->isPlainNegativeNumber($value)) {
             return $value;
         }
 
-        return match ($value[0]) {
-            '=', '+', '-', '@', "\t", "\r" => "'".$value,
-            default => $value,
-        };
+        return $this->needsFormulaEscape($value) ? "'".$value : $value;
+    }
+
+    protected function isPlainNegativeNumber(string $value): bool
+    {
+        return preg_match('/^\s*-\d+(?:\.\d+)?\s*$/', $value) === 1;
+    }
+
+    protected function needsFormulaEscape(string $value): bool
+    {
+        if (in_array($value[0], ["\t", "\r", "\n"], true)) {
+            return true;
+        }
+
+        $length = strlen($value);
+
+        for ($index = 0; $index < $length; $index++) {
+            $character = $value[$index];
+            $ordinal = ord($character);
+
+            if ($character === ' ' || $character === "\t" || $character === "\r" || $character === "\n" || $ordinal < 32 || $ordinal === 127) {
+                continue;
+            }
+
+            return in_array($character, ['=', '+', '-', '@'], true);
+        }
+
+        return false;
     }
 
     /**
