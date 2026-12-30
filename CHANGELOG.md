@@ -2,6 +2,22 @@
 
 All notable changes to `Filament-Form-Builder` will be documented in this file.
 
+## v4.7.0 - 2026-12-30
+
+### What's Changed
+
+* Optional Export header action on form entries, in https://github.com/TappNetwork/Filament-Form-Builder/pull/95
+
+#### Added
+
+- An Export action in the Entries tab header exports the current filtered and sorted entries to CSV, in the same format and with the same viewEntries permission as Export Selected. Off by default; set export-entries-header-action to true in config/filament-form-builder.php to enable it.
+
+#### Changed
+
+- FilamentFormUsersExport reads entries through a chunked query and computes headings once, which is much faster for large forms.
+- Exported cells starting with a formula character (=, +, -, @, tab, CR), including after leading whitespace, get a single-quote prefix to prevent CSV formula injection. Plain negative numbers are unchanged.
+- An empty export keeps the question columns.
+
 ## v4.6.0 - 2026-12-10
 
 ### What's Changed
