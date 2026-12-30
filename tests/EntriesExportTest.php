@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Filament\Actions\Exceptions\ActionNotResolvableException;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Database\Schema\Blueprint;
@@ -116,8 +117,24 @@ it('hides the Export header action when the option is off', function (): void {
 
     entriesRelationManager($form)
         ->assertOk()
-        ->assertActionHidden(TestAction::make('export')->table())
+        ->assertActionDoesNotExist(TestAction::make('export')->table())
         ->assertActionVisible(TestAction::make('Export Selected')->table()->bulk());
+});
+
+it('does not register the Export header action when the option is off', function (): void {
+    config(['filament-form-builder.export-entries-header-action' => false]);
+    $this->travelTo(now()->startOfSecond());
+
+    $form = entriesExportForm();
+    entriesExportRecord($form, entriesExportUser('Pat Lee', 'pat@example.com'), 'Hello');
+
+    Excel::fake();
+
+    entriesRelationManager($form)
+        ->assertActionDoesNotExist(TestAction::make('export')->table());
+
+    expect(fn () => entriesRelationManager($form)->callAction(TestAction::make('export')->table()))
+        ->toThrow(ActionNotResolvableException::class);
 });
 
 it('shows a visible Export header action when the option is enabled', function (): void {
@@ -147,7 +164,7 @@ it('exports every entry when no filter is applied', function (): void {
         ->callAction(TestAction::make('export')->table());
 
     Excel::assertDownloaded(entriesExportFilename($form), function (FilamentFormUsersExport $export) use ($userEntry, $guestEntry): bool {
-        $ids = $export->entries->pluck('id')->sort()->values()->all();
+        $ids = $export->query()->pluck('id')->sort()->values()->all();
         $userMap = $export->map($userEntry->fresh()->load('user'));
         $guestMap = $export->map($guestEntry->fresh()->load('user'));
 
@@ -180,7 +197,7 @@ it('exports only the current filtered set', function (): void {
         ->callAction(TestAction::make('export')->table());
 
     Excel::assertDownloaded(entriesExportFilename($form), function (FilamentFormUsersExport $export) use ($guestEntry): bool {
-        return $export->entries->pluck('id')->all() === [$guestEntry->id]
+        return $export->query()->pluck('id')->all() === [$guestEntry->id]
             && $export->headings() === ['name', 'created_at', 'updated_at', 'Comments']
             && $export->map($guestEntry->fresh()->load('user'))[0] === 'Guest'
             && $export->map($guestEntry->fresh()->load('user'))[3] === 'Guest answer';
@@ -246,6 +263,67 @@ it('hides the Export header action when the user cannot view entries', function 
     expect(FilamentFormUsersRelationManager::canViewForRecord($form->fresh(), EditFilamentForm::class))->toBeFalse();
 
     entriesRelationManager($form)->assertForbidden();
+});
+
+it('exports only entries matching the current table search', function (): void {
+    config(['filament-form-builder.export-entries-header-action' => true]);
+    $this->travelTo(now()->startOfSecond());
+
+    $form = entriesExportForm();
+    $matched = entriesExportRecord($form, entriesExportUser('Pat Lee', 'pat@example.com'), 'Member answer');
+    entriesExportRecord($form, entriesExportUser('Alex Kim', 'alex@example.com'), 'Other answer');
+
+    Excel::fake();
+
+    entriesRelationManager($form)
+        ->searchTable('Pat Lee')
+        ->callAction(TestAction::make('export')->table());
+
+    Excel::assertDownloaded(entriesExportFilename($form), function (FilamentFormUsersExport $export) use ($matched): bool {
+        return $export->query()->pluck('id')->all() === [$matched->id];
+    });
+});
+
+it('does not export entries that belong to another form', function (): void {
+    config(['filament-form-builder.export-entries-header-action' => true]);
+    $this->travelTo(now()->startOfSecond());
+
+    $form = entriesExportForm();
+    $ownEntry = entriesExportRecord($form, entriesExportUser('Pat Lee', 'pat@example.com'), 'Own answer');
+
+    $otherForm = FilamentForm::query()->create([
+        'name' => 'Other Form',
+        'permit_guest_entries' => true,
+        'locked' => false,
+        'private_entries' => false,
+    ]);
+    entriesExportRecord($otherForm, entriesExportUser('Alex Kim', 'alex@example.com'), 'Other answer');
+
+    Excel::fake();
+
+    entriesRelationManager($form)
+        ->callAction(TestAction::make('export')->table());
+
+    Excel::assertDownloaded(entriesExportFilename($form), function (FilamentFormUsersExport $export) use ($ownEntry): bool {
+        return $export->query()->pluck('id')->all() === [$ownEntry->id];
+    });
+});
+
+it('keeps question columns when exporting a form with no entries', function (): void {
+    config(['filament-form-builder.export-entries-header-action' => true]);
+    $this->travelTo(now()->startOfSecond());
+
+    $form = entriesExportForm();
+
+    Excel::fake();
+
+    entriesRelationManager($form)
+        ->callAction(TestAction::make('export')->table());
+
+    Excel::assertDownloaded(entriesExportFilename($form), function (FilamentFormUsersExport $export): bool {
+        return $export->query()->count() === 0
+            && $export->headings() === ['name', 'created_at', 'updated_at', 'Comments'];
+    });
 });
 
 it('shows the Export header action when the user can view entries', function (): void {

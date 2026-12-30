@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use Tapp\FilamentFormBuilder\Exports\FilamentFormUsersExport;
 use Tapp\FilamentFormBuilder\Filament\Infolists\FilamentFormUserEntryInfolist;
+use Tapp\FilamentFormBuilder\Models\FilamentForm;
 use Tapp\FilamentFormBuilder\Models\FilamentFormUser;
 use Tapp\FilamentFormBuilder\Support\FormEntryUrl;
 
@@ -120,9 +121,11 @@ class FilamentFormUsersRelationManager extends RelationManager
                 Filter::make('user_entries')
                     ->query(fn (Builder $query): Builder => $query->whereNotNull('user_id')),
             ])
-            ->headerActions([
-                $this->exportEntriesHeaderAction(),
-            ])
+            ->headerActions(
+                (bool) config('filament-form-builder.export-entries-header-action', false)
+                    ? [$this->exportEntriesHeaderAction()]
+                    : []
+            )
             ->recordActions([
                 ActionGroup::make([
                     $this->viewEntryAction(),
@@ -218,10 +221,9 @@ class FilamentFormUsersRelationManager extends RelationManager
             ->action(function () {
                 abort_unless($this->shouldShowExportEntriesHeaderAction(), 403);
 
-                $query = $this->getFilteredTableQuery();
-                $records = $query?->get() ?? new Collection;
+                $query = $this->getFilteredSortedTableQuery() ?? $this->ownerForm()->filamentFormUsers()->getQuery();
 
-                return $this->downloadEntriesExport($records);
+                return $this->downloadEntriesExport($query);
             });
     }
 
@@ -231,11 +233,22 @@ class FilamentFormUsersRelationManager extends RelationManager
             && $this->canViewEntriesForOwner();
     }
 
-    protected function downloadEntriesExport(Collection $records): mixed
+    protected function ownerForm(): FilamentForm
+    {
+        $owner = $this->getOwnerRecord();
+
+        if (! $owner instanceof FilamentForm) {
+            throw new \RuntimeException('The entries relation manager requires a form owner record.');
+        }
+
+        return $owner;
+    }
+
+    protected function downloadEntriesExport(Collection|Builder $records): mixed
     {
         return Excel::download(
-            new FilamentFormUsersExport($records),
-            urlencode($this->getOwnerRecord()->name).'_form_entry_export'.now()->format('Y-m-dhis').'.csv'
+            new FilamentFormUsersExport($records, $this->ownerForm()),
+            urlencode($this->ownerForm()->name).'_form_entry_export'.now()->format('Y-m-dhis').'.csv'
         );
     }
 }
